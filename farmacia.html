@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farmácia Quixas — Centro Médico Quixas</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+
+  .pharm-hero {
+    background: var(--navy-deep); position: relative; padding: 70px 0 0; overflow: hidden;
+  }
+  .pharm-hero-photo { position: absolute; inset: 0; z-index: 0; }
+  .pharm-hero-photo img { width: 100%; height: 100%; object-fit: cover; opacity: 0.3; }
+  .pharm-hero-photo::after { content:''; position:absolute; inset:0; background: linear-gradient(180deg, rgba(6,26,46,0.92) 0%, rgba(6,26,46,0.98) 100%); }
+  .pharm-hero-inner { position: relative; z-index: 1; padding: 50px 0 60px; }
+  .pharm-hero-inner h1 { color: var(--white); font-size: clamp(2rem,3.4vw,2.9rem); font-weight: 600; margin-bottom: 14px; }
+  .pharm-hero-inner p { color: rgba(255,255,255,0.68); max-width: 540px; font-size: 1rem; line-height: 1.7; }
+  .pharm-badges { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .pharm-badge {
+    background: rgba(255,255,255,0.07); border: 1px solid var(--line-dark); border-radius: 20px;
+    padding: 8px 16px; font-size: 0.8rem; color: rgba(255,255,255,0.85); display: flex; gap: 7px; align-items: center;
+  }
+
+  /* layout */
+  .shop-layout { display: grid; grid-template-columns: 220px 1fr 300px; gap: 36px; align-items: start; }
+  @media (max-width: 1100px) { .shop-layout { grid-template-columns: 1fr; } }
+
+  /* sidebar filters */
+  .filter-group { margin-bottom: 28px; }
+  .filter-title { font-weight: 600; font-size: 0.85rem; margin-bottom: 12px; color: var(--navy); }
+  .filter-item { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 0.86rem; color: var(--ink-soft); cursor: pointer; }
+  .filter-item input { accent-color: var(--emerald); }
+  .filter-item.active-cat { color: var(--emerald); font-weight: 600; }
+
+  /* search + sort bar */
+  .shop-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; gap: 16px; flex-wrap: wrap; }
+  .shop-search { position: relative; flex: 1; max-width: 380px; }
+  .shop-search input {
+    width: 100%; padding: 11px 16px 11px 38px; border: 1.5px solid var(--line); border-radius: 8px;
+    font-family: var(--font-body); font-size: 0.9rem; background: var(--white);
+  }
+  .shop-search span { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); }
+  .shop-count { font-size: 0.84rem; color: var(--ink-soft); }
+
+  /* product grid */
+  .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  @media (max-width: 800px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .product-grid { grid-template-columns: 1fr; } }
+
+  .product-card {
+    background: var(--white); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    display: flex; flex-direction: column; transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .product-card:hover { border-color: var(--emerald-light); box-shadow: 0 10px 28px rgba(10,37,64,0.08); }
+  .product-photo { aspect-ratio: 4/3; overflow: hidden; position: relative; background: var(--cream); }
+  .product-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .rx-tag {
+    position: absolute; top: 10px; left: 10px; background: var(--navy); color: var(--white);
+    font-size: 0.66rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.04em;
+  }
+  .product-body { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .product-cat { font-family: var(--font-mono); font-size: 0.66rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 0.05em; }
+  .product-name { font-weight: 600; font-size: 0.94rem; color: var(--navy); line-height: 1.3; }
+  .product-desc { font-size: 0.78rem; color: var(--ink-soft); line-height: 1.5; flex: 1; }
+  .product-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .product-price { font-family: var(--font-display); font-weight: 600; color: var(--navy); font-size: 1.05rem; }
+  .product-price small { font-size: 0.7rem; color: var(--ink-soft); font-weight: 400; font-family: var(--font-body); }
+  .add-btn {
+    background: var(--navy); color: var(--white); border: none; border-radius: 7px;
+    padding: 8px 14px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.2s;
+  }
+  .add-btn:hover { background: var(--emerald); }
+  .add-btn.added { background: var(--emerald-light); }
+
+  /* cart */
+  .cart-box { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 24px; position: sticky; top: 90px; }
+  .cart-title { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .cart-count { background: var(--emerald); color: var(--white); border-radius: 10px; font-size: 0.72rem; padding: 2px 8px; font-family: var(--font-body); font-weight: 700; }
+  .cart-items { display: flex; flex-direction: column; gap: 14px; max-height: 320px; overflow-y: auto; margin-bottom: 18px; }
+  .cart-empty { font-size: 0.85rem; color: var(--ink-soft); text-align: center; padding: 24px 0; }
+  .cart-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 0.83rem; }
+  .ci-name { font-weight: 500; color: var(--navy); }
+  .ci-qty { color: var(--ink-soft); font-size: 0.76rem; }
+  .ci-remove { background: none; border: none; color: var(--ink-soft); cursor: pointer; font-size: 0.9rem; padding: 0; }
+  .ci-remove:hover { color: #C84B4B; }
+  .cart-total-row { display: flex; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--line); font-weight: 700; color: var(--navy); margin-bottom: 18px; }
+  .rx-notice { background: var(--cream); border-radius: 8px; padding: 12px 14px; font-size: 0.76rem; color: var(--ink-soft); margin-bottom: 16px; line-height: 1.5; }
+
+  /* info strip in pharmacy */
+  .pharm-info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 50px 0; }
+  .pi-card { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 26px; }
+  .pi-icon { font-size: 1.6rem; margin-bottom: 12px; }
+  .pi-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; color: var(--navy); }
+  .pi-desc { font-size: 0.84rem; color: var(--ink-soft); line-height: 1.6; }
+  @media (max-width: 800px) { .pharm-info-grid { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="index.html#contacto">📍 Bairro Quixas, Luanda</a>
+    <a href="mailto:geral@centromedicoquixas.ao">geral@centromedicoquixas.ao</a>
+  </div>
+  <div><span class="topbar-emergency">⚡ Urgências 24h:</span> <a href="tel:+244923456789">+244 923 456 789</a></div>
+</div>
+
+<nav class="main-nav">
+  <a href="index.html" class="brand">
+    <div class="brand-mark">Q</div>
+    <div class="brand-text">Centro Médico<br>Quixas <small>Saúde &amp; Bem-Estar</small></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Início</a></li>
+    <li><a href="index.html#servicos">Especialidades</a></li>
+    <li><a href="index.html#equipa">Médicos</a></li>
+    <li><a href="farmacia.html" class="active">Farmácia</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="index.html#contacto">Contacto</a></li>
+  </ul>
+  <a href="index.html#marcacao" class="nav-cta">Marcar Consulta</a>
+  <button class="mobile-toggle" aria-label="Menu">☰</button>
+</nav>
+
+<section class="pharm-hero">
+  <div class="pharm-hero-photo">
+    <img src="https://images.unsplash.com/photo-1631549916768-4119b2e5f926?q=80&w=1800&auto=format&fit=crop" alt="">
+  </div>
+  <div class="wrap pharm-hero-inner">
+    <div class="eyebrow on-dark">Farmácia Quixas</div>
+    <h1>A sua farmácia, dentro do centro médico</h1>
+    <p>Medicamentos, produtos de higiene e puericultura com aconselhamento farmacêutico. Encomende online e retire no balcão, ou peça entrega com receita médica.</p>
+    <div class="pharm-badges">
+      <span class="pharm-badge">🚚 Entrega no mesmo dia</span>
+      <span class="pharm-badge">💊 Receita digital aceite</span>
+      <span class="pharm-badge">🧑‍⚕️ Aconselhamento farmacêutico</span>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:56px">
+  <div class="wrap">
+
+    <div class="shop-layout">
+
+      <!-- FILTERS -->
+      <aside>
+        <div class="filter-group">
+          <div class="filter-title">Categorias</div>
+          <div class="filter-item active-cat" data-filter="all" onclick="filterCat('all', this)">Todos os produtos</div>
+          <div class="filter-item" data-filter="dor" onclick="filterCat('dor', this)">Dor &amp; Febre</div>
+          <div class="filter-item" data-filter="respiratorio" onclick="filterCat('respiratorio', this)">Sistema Respiratório</div>
+          <div class="filter-item" data-filter="digestivo" onclick="filterCat('digestivo', this)">Digestivo</div>
+          <div class="filter-item" data-filter="cronicas" onclick="filterCat('cronicas', this)">Doenças Crónicas</div>
+          <div class="filter-item" data-filter="puericultura" onclick="filterCat('puericultura', this)">Puericultura</div>
+          <div class="filter-item" data-filter="higiene" onclick="filterCat('higiene', this)">Higiene &amp; Cuidado</div>
+          <div class="filter-item" data-filter="vitaminas" onclick="filterCat('vitaminas', this)">Vitaminas &amp; Suplementos</div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-title">Disponibilidade</div>
+          <label class="filter-item"><input type="checkbox" checked disabled> Sem necessidade de receita</label>
+          <label class="filter-item"><input type="checkbox" checked disabled> Com receita médica</label>
+        </div>
+      </aside>
+
+      <!-- PRODUCTS -->
+      <div>
+        <div class="shop-toolbar">
+          <div class="shop-search">
+            <span>🔍</span>
+            <input type="text" placeholder="Procurar medicamentos, marcas..." oninput="searchProducts(this.value)">
+          </div>
+          <div class="shop-count" id="resultCount">14 produtos</div>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+
+      <!-- CART -->
+      <aside class="cart-box">
+        <div class="cart-title">Carrinho <span class="cart-count" id="cartCount">0</span></div>
+        <div class="rx-notice">💊 Produtos marcados <strong>"Receita"</strong> exigem receita médica válida, apresentada na retirada ou entrega.</div>
+        <div class="cart-items" id="cartItems">
+          <div class="cart-empty">O seu carrinho está vazio.</div>
+        </div>
+        <div class="cart-total-row">
+          <span>Total</span>
+          <span id="cartTotal">0 Kz</span>
+        </div>
+        <button class="btn btn-emerald btn-block" onclick="checkout()">Finalizar Encomenda</button>
+        <p style="font-size:0.72rem;color:var(--ink-soft);text-align:center;margin-top:10px">Pagamento e retirada feitos no balcão da farmácia</p>
+      </aside>
+
+    </div>
+
+    <div class="pharm-info-grid">
+      <div class="pi-card">
+        <div class="pi-icon">🕐</div>
+        <div class="pi-title">Horário da Farmácia</div>
+        <div class="pi-desc">Segunda a Sábado, 7h00 – 21h00. Atendimento de urgência farmacêutica 24h.</div>
+      </div>
+      <div class="pi-card">
+        <div class="pi-icon">📋</div>
+        <div class="pi-title">Como Funciona a Receita Digital</div>
+        <div class="pi-desc">As receitas emitidas pelos médicos do Centro Quixas chegam automaticamente à farmácia — não precisa de levar papel.</div>
+      </div>
+      <div class="pi-card">
+        <div class="pi-icon">🚚</div>
+        <div class="pi-title">Entrega ao Domicílio</div>
+        <div class="pi-desc">Disponível em toda a zona de Luanda, com entrega no mesmo dia para encomendas feitas até às 16h.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">Q</div>
+        <div class="brand-text">Centro Médico<br>Quixas</div>
+      </a>
+      <p>Cuidados médicos completos, com farmácia interna e equipa especializada, no Bairro Quixas, Luanda.</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Navegação</div>
+      <ul>
+        <li><a href="index.html#servicos">Especialidades</a></li>
+        <li><a href="index.html#equipa">Médicos</a></li>
+        <li><a href="farmacia.html">Farmácia</a></li>
+        <li><a href="blog.html">Blog</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Pacientes</div>
+      <ul>
+        <li><a href="index.html#marcacao">Marcar Consulta</a></li>
+        <li><a href="index.html#contacto">Resultados Online</a></li>
+        <li><a href="index.html#contacto">Seguros Aceites</a></li>
+        <li><a href="index.html#contacto">Urgências 24h</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Contacto</div>
+      <ul>
+        <li>Rua da Saúde, n.º 47</li>
+        <li>Bairro Quixas, Luanda</li>
+        <li><a href="tel:+244923456789">+244 923 456 789</a></li>
+        <li><a href="mailto:geral@centromedicoquixas.ao">geral@centromedicoquixas.ao</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Centro Médico Quixas. Todos os direitos reservados.</p>
+    <div class="social-row">
+      <a href="#" aria-label="Facebook">📘</a>
+      <a href="#" aria-label="Instagram">📸</a>
+      <a href="#" aria-label="WhatsApp">💬</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const PRODUCTS = [
+  { id:1, name:"Paracetamol 500mg (20 comp.)", cat:"dor", catLabel:"Dor & Febre", desc:"Alívio de dores ligeiras a moderadas e febre.", price:850, rx:false, img:"https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?q=80&w=500&auto=format&fit=crop" },
+  { id:2, name:"Ibuprofeno 400mg (20 comp.)", cat:"dor", catLabel:"Dor & Febre", desc:"Anti-inflamatório para dores e febre.", price:1200, rx:false, img:"https://images.unsplash.com/photo-1550572017-edd951b55104?q=80&w=500&auto=format&fit=crop" },
+  { id:3, name:"Xarope para a Tosse 120ml", cat:"respiratorio", catLabel:"Respiratório", desc:"Alívio da tosse seca e irritativa.", price:2400, rx:false, img:"https://images.unsplash.com/photo-1550572017-edd951b55104?q=80&w=500&auto=format&fit=crop" },
+  { id:4, name:"Inalador Broncodilatador", cat:"respiratorio", catLabel:"Respiratório", desc:"Alívio rápido de crises de asma.", price:5600, rx:true, img:"https://images.unsplash.com/photo-1631549916768-4119b2e5f926?q=80&w=500&auto=format&fit=crop" },
+  { id:5, name:"Soro Fisiológico Nasal", cat:"respiratorio", catLabel:"Respiratório", desc:"Limpeza e hidratação das vias nasais.", price:1100, rx:false, img:"https://images.unsplash.com/photo-1631549916768-4119b2e5f926?q=80&w=500&auto=format&fit=crop" },
+  { id:6, name:"Sais de Reidratação Oral", cat:"digestivo", catLabel:"Digestivo", desc:"Reposição de líquidos e sais minerais.", price:900, rx:false, img:"https://images.unsplash.com/photo-1576602976047-174e57a47881?q=80&w=500&auto=format&fit=crop" },
+  { id:7, name:"Omeprazol 20mg (14 cáps.)", cat:"digestivo", catLabel:"Digestivo", desc:"Tratamento de acidez e refluxo gástrico.", price:1850, rx:false, img:"https://images.unsplash.com/photo-1576602976047-174e57a47881?q=80&w=500&auto=format&fit=crop" },
+  { id:8, name:"Metformina 850mg (30 comp.)", cat:"cronicas", catLabel:"Doenças Crónicas", desc:"Controlo da diabetes tipo 2.", price:2100, rx:true, img:"https://images.unsplash.com/photo-1471864190281-a93a3070b6de?q=80&w=500&auto=format&fit=crop" },
+  { id:9, name:"Losartan 50mg (30 comp.)", cat:"cronicas", catLabel:"Doenças Crónicas", desc:"Controlo da tensão arterial.", price:2300, rx:true, img:"https://images.unsplash.com/photo-1471864190281-a93a3070b6de?q=80&w=500&auto=format&fit=crop" },
+  { id:10, name:"Leite em Pó Infantil 0-6m", cat:"puericultura", catLabel:"Puericultura", desc:"Fórmula completa para recém-nascidos.", price:8900, rx:false, img:"https://images.unsplash.com/photo-1515488764276-beab7607c1e6?q=80&w=500&auto=format&fit=crop" },
+  { id:11, name:"Fraldas Recém-Nascido (Pack 40)", cat:"puericultura", catLabel:"Puericultura", desc:"Conforto e absorção para os primeiros meses.", price:5200, rx:false, img:"https://images.unsplash.com/photo-1515488764276-beab7607c1e6?q=80&w=500&auto=format&fit=crop" },
+  { id:12, name:"Protetor Solar FPS 50", cat:"higiene", catLabel:"Higiene & Cuidado", desc:"Proteção solar de amplo espetro para rosto e corpo.", price:4500, rx:false, img:"https://images.unsplash.com/photo-1556228852-80a3271c7c80?q=80&w=500&auto=format&fit=crop" },
+  { id:13, name:"Álcool Gel Antisséptico 500ml", cat:"higiene", catLabel:"Higiene & Cuidado", desc:"Higienização eficaz das mãos.", price:1300, rx:false, img:"https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?q=80&w=500&auto=format&fit=crop" },
+  { id:14, name:"Multivitamínico Adulto (30 comp.)", cat:"vitaminas", catLabel:"Vitaminas & Suplementos", desc:"Complemento diário de vitaminas e minerais.", price:3200, rx:false, img:"https://images.unsplash.com/photo-1471864190281-a93a3070b6de?q=80&w=500&auto=format&fit=crop" },
+];
+
+let cart = {};
+let currentFilter = 'all';
+let currentSearch = '';
+
+function fmtKz(n) { return n.toLocaleString('pt-PT') + ' Kz'; }
+
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  const filtered = PRODUCTS.filter(p => {
+    const matchCat = currentFilter === 'all' || p.cat === currentFilter;
+    const matchSearch = p.name.toLowerCase().includes(currentSearch.toLowerCase());
+    return matchCat && matchSearch;
+  });
+  document.getElementById('resultCount').textContent = filtered.length + (filtered.length === 1 ? ' produto' : ' produtos');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<p style="color:var(--ink-soft);font-size:0.9rem;grid-column:1/-1;text-align:center;padding:40px 0">Nenhum produto encontrado. Tente outra pesquisa.</p>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card">
+      <div class="product-photo">
+        <img src="${p.img}" alt="${p.name}" loading="lazy">
+        ${p.rx ? '<span class="rx-tag">RECEITA</span>' : ''}
+      </div>
+      <div class="product-body">
+        <span class="product-cat">${p.catLabel}</span>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <span class="product-price">${fmtKz(p.price)}</span>
+          <button class="add-btn" id="btn-${p.id}" onclick="addToCart(${p.id})">Adicionar</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCat(cat, el) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-item[data-filter]').forEach(i => i.classList.remove('active-cat'));
+  el.classList.add('active-cat');
+  renderProducts();
+}
+
+function searchProducts(val) {
+  currentSearch = val;
+  renderProducts();
+}
+
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  renderCart();
+  const btn = document.getElementById('btn-' + id);
+  if (btn) {
+    btn.textContent = 'Adicionado ✓';
+    btn.classList.add('added');
+    setTimeout(() => { btn.textContent = 'Adicionar'; btn.classList.remove('added'); }, 1000);
+  }
+}
+
+function removeFromCart(id) {
+  delete cart[id];
+  renderCart();
+}
+
+function renderCart() {
+  const itemsEl = document.getElementById('cartItems');
+  const ids = Object.keys(cart);
+  let total = 0;
+  let count = 0;
+
+  if (ids.length === 0) {
+    itemsEl.innerHTML = '<div class="cart-empty">O seu carrinho está vazio.</div>';
+  } else {
+    itemsEl.innerHTML = ids.map(id => {
+      const p = PRODUCTS.find(p => p.id === parseInt(id));
+      const qty = cart[id];
+      total += p.price * qty;
+      count += qty;
+      return `
+        <div class="cart-item">
+          <div>
+            <div class="ci-name">${p.name}</div>
+            <div class="ci-qty">${qty} × ${fmtKz(p.price)}</div>
+          </div>
+          <button class="ci-remove" onclick="removeFromCart(${id})" aria-label="Remover">✕</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('cartTotal').textContent = fmtKz(total);
+  document.getElementById('cartCount').textContent = count;
+}
+
+function checkout() {
+  if (Object.keys(cart).length === 0) {
+    alert('O seu carrinho está vazio. Adicione produtos antes de finalizar.');
+    return;
+  }
+  const hasRx = Object.keys(cart).some(id => PRODUCTS.find(p => p.id === parseInt(id)).rx);
+  alert('Encomenda registada! ' + (hasRx ? 'Alguns produtos exigem receita médica — traga-a na retirada ou entrega. ' : '') + 'A farmácia irá contactá-lo para confirmar o pagamento e a retirada/entrega.');
+  cart = {};
+  renderCart();
+}
+
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>

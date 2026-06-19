@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centro Médico Quixas — Cuidados de Saúde em Luanda</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative; min-height: 88vh; display: flex; align-items: center;
+    background: var(--navy-deep); overflow: hidden;
+  }
+  .hero-photo {
+    position: absolute; inset: 0; z-index: 0;
+  }
+  .hero-photo img { width: 100%; height: 100%; object-fit: cover; opacity: 0.38; }
+  .hero-photo::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(100deg, rgba(6,26,46,0.97) 0%, rgba(6,26,46,0.88) 38%, rgba(6,26,46,0.55) 75%, rgba(6,26,46,0.3) 100%);
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 620px; padding: 60px 0; }
+  .hero-content h1 {
+    font-size: clamp(2.3rem, 4.2vw, 3.6rem); color: var(--white); font-weight: 600;
+    line-height: 1.12; margin-bottom: 22px; letter-spacing: -0.01em;
+  }
+  .hero-content h1 em { font-style: italic; color: var(--emerald-light); font-weight: 500; }
+  .hero-content p { color: rgba(255,255,255,0.72); font-size: 1.06rem; line-height: 1.7; margin-bottom: 34px; max-width: 500px; }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 50px; }
+  .hero-trustbar {
+    display: flex; gap: 36px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid var(--line-dark);
+  }
+  .ht-num { font-family: var(--font-display); font-size: 1.7rem; color: var(--gold); font-weight: 600; }
+  .ht-label { font-size: 0.76rem; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+
+  /* ===== STRIP ===== */
+  .info-strip {
+    background: var(--emerald); padding: 14px 6%; display: flex; justify-content: center;
+    align-items: center; gap: 20px; flex-wrap: wrap; text-align: center;
+  }
+  .info-strip p { color: var(--white); font-size: 0.86rem; font-weight: 500; }
+  .info-strip a { color: var(--white); font-weight: 700; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.4); }
+
+  /* ===== SERVICES ===== */
+  #servicos { background: var(--cream); }
+  .services-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 52px; flex-wrap: wrap; }
+  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .service-tile {
+    background: var(--white); padding: 36px 30px; text-decoration: none; color: inherit;
+    display: flex; flex-direction: column; gap: 14px; transition: background 0.25s;
+    min-height: 220px; position: relative;
+  }
+  .service-tile:hover { background: #FBFAF7; }
+  .st-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .st-icon { font-size: 1.7rem; }
+  .st-arrow { font-size: 1rem; color: var(--ink-soft); transition: transform 0.2s, color 0.2s; }
+  .service-tile:hover .st-arrow { transform: translate(3px, -3px); color: var(--emerald); }
+  .st-title { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; color: var(--navy); }
+  .st-desc { font-size: 0.85rem; color: var(--ink-soft); line-height: 1.6; }
+  @media (max-width: 900px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .services-grid { grid-template-columns: 1fr; } }
+
+  /* ===== PHARMACY TEASER ===== */
+  #farmacia-teaser {
+    background: var(--navy); position: relative; overflow: hidden;
+  }
+  .pharm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .pharm-text h2, .pharm-text .eyebrow { color: var(--white); }
+  .pharm-text .section-sub { color: rgba(255,255,255,0.65); }
+  .pharm-features { list-style: none; display: flex; flex-direction: column; gap: 14px; margin: 28px 0 32px; }
+  .pharm-features li { display: flex; gap: 10px; align-items: flex-start; color: rgba(255,255,255,0.85); font-size: 0.92rem; }
+  .pharm-features li::before { content: '✓'; color: var(--emerald-light); font-weight: 700; flex-shrink: 0; }
+  .pharm-photo { border-radius: 16px; overflow: hidden; aspect-ratio: 4/5; }
+  .pharm-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ===== TEAM ===== */
+  #equipa { background: var(--cream); }
+  .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 50px; }
+  .team-card { text-decoration: none; color: inherit; }
+  .team-photo { aspect-ratio: 3/3.6; border-radius: 12px; overflow: hidden; margin-bottom: 14px; position: relative; }
+  .team-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .team-card:hover .team-photo img { transform: scale(1.05); }
+  .team-name { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; color: var(--navy); }
+  .team-role { font-size: 0.82rem; color: var(--emerald); font-weight: 500; margin-top: 2px; }
+  .team-cred { font-size: 0.78rem; color: var(--ink-soft); margin-top: 4px; }
+  @media (max-width: 900px) { .team-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ===== BLOG TEASER ===== */
+  #blog-teaser { background: var(--white); }
+  .blog-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 50px; flex-wrap: wrap; gap: 20px; }
+  .blog-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 28px; }
+  .blog-card { text-decoration: none; color: inherit; }
+  .blog-photo { border-radius: 12px; overflow: hidden; margin-bottom: 18px; aspect-ratio: 16/10; }
+  .blog-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .blog-card:hover .blog-photo img { transform: scale(1.04); }
+  .blog-tag {
+    display: inline-block; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--emerald); margin-bottom: 10px;
+  }
+  .blog-card h3 { font-size: 1.18rem; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
+  .blog-card.feature h3 { font-size: 1.5rem; }
+  .blog-meta { font-size: 0.78rem; color: var(--ink-soft); }
+  @media (max-width: 900px) { .blog-grid { grid-template-columns: 1fr; } }
+
+  /* ===== TESTIMONIAL ===== */
+  #testemunho { background: var(--emerald); padding: 80px 0; }
+  .test-wrap { max-width: 720px; margin: 0 auto; text-align: center; }
+  .test-quote {
+    font-family: var(--font-display); font-size: clamp(1.3rem, 2.2vw, 1.7rem); color: var(--white);
+    font-weight: 500; line-height: 1.5; font-style: italic; margin-bottom: 26px;
+  }
+  .test-author { color: rgba(255,255,255,0.85); font-size: 0.9rem; font-weight: 600; }
+  .test-role { color: rgba(255,255,255,0.6); font-size: 0.82rem; margin-top: 2px; }
+
+  /* ===== CTA ===== */
+  #cta-final { background: var(--cream); text-align: center; }
+  #cta-final .section-title { margin: 0 auto 16px; }
+  #cta-final .section-sub { margin: 0 auto 32px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="#contacto">📍 Bairro Quixas, Luanda</a>
+    <a href="mailto:geral@centromedicoquixas.ao">geral@centromedicoquixas.ao</a>
+  </div>
+  <div><span class="topbar-emergency">⚡ Urgências 24h:</span> <a href="tel:+244923456789">+244 923 456 789</a></div>
+</div>
+
+<nav class="main-nav">
+  <a href="index.html" class="brand">
+    <div class="brand-mark">Q</div>
+    <div class="brand-text">Centro Médico<br>Quixas <small>Saúde &amp; Bem-Estar</small></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Início</a></li>
+    <li><a href="index.html#servicos">Especialidades</a></li>
+    <li><a href="index.html#equipa">Médicos</a></li>
+    <li><a href="farmacia.html">Farmácia</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="index.html#contacto">Contacto</a></li>
+  </ul>
+  <a href="index.html#marcacao" class="nav-cta">Marcar Consulta</a>
+  <button class="mobile-toggle" aria-label="Menu">☰</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-photo">
+    <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=1800&auto=format&fit=crop" alt="">
+  </div>
+  <div class="wrap hero-content">
+    <h1>Cuidados de saúde que <em>merece confiar</em>, no coração de Luanda</h1>
+    <p>Há mais de 15 anos, o Centro Médico Quixas combina especialistas experientes, diagnóstico avançado e uma farmácia interna completa — tudo num só lugar.</p>
+    <div class="hero-actions">
+      <a href="#marcacao" class="btn btn-emerald">Marcar Consulta</a>
+      <a href="#servicos" class="btn btn-ghost-dark">Ver Especialidades</a>
+    </div>
+    <div class="hero-trustbar">
+      <div><div class="ht-num">15+</div><div class="ht-label">Anos de Atividade</div></div>
+      <div><div class="ht-num">32</div><div class="ht-label">Especialidades</div></div>
+      <div><div class="ht-num">50 mil+</div><div class="ht-label">Pacientes / Ano</div></div>
+      <div><div class="ht-num">24h</div><div class="ht-label">Urgências</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="info-strip">
+  <p>🧪 Resultados de análises disponíveis online em 24h.</p>
+  <a href="#contacto">Saber mais →</a>
+</div>
+
+<!-- SERVICES -->
+<section id="servicos">
+  <div class="wrap">
+    <div class="services-top">
+      <div>
+        <div class="eyebrow">Especialidades</div>
+        <h2 class="section-title">Cuidados completos, sob um só teto</h2>
+        <p class="section-sub">Da consulta de rotina ao acompanhamento de doenças crónicas, a nossa equipa cobre as principais áreas da medicina.</p>
+      </div>
+      <a href="#marcacao" class="btn btn-ghost-light">Ver todas as especialidades</a>
+    </div>
+
+    <div class="services-grid">
+      <a href="#marcacao" class="service-tile">
+        <div class="st-top"><span class="st-icon">🫀</span><span class="st-arrow">↗</span></div>
+        <div class="st-title">Cardiologia</div>
+        <div class="st-desc">Electrocardiograma, ecocardiograma e seguimento de doença cardiovascular.</div>
+      </a>
+      <a href="#marcacao" class="service-tile">
+        <div class="st-top"><span class="st-icon">🧒</span><span class="st-arrow">↗</span></div>
+        <div class="st-title">Pediatria</div>
+        <div class="st-desc">Acompanhamento do crescimento, vacinação e urgências pediátricas.</div>
+      </a>
+      <a href="#marcacao" class="service-tile">
+        <div class="st-top"><span class="st-icon">🧠</span><span class="st-arrow">↗</span></div>
+        <div class="st-title">Neurologia</div>
+        <div class="st-desc">Avaliação neurológica, electroencefalograma e tratamento de cefaleias.</div>
+      </a>
+      <a href="#marcacao" class="service-tile">
+        <div class="st-top"><span class="st-icon">🦴</span><span class="st-arrow">↗</span></div>
+        <div class="st-title">Ortopedia</div>
+        <div class="st-desc">Traumatologia, fisioterapia e reabilitação do aparelho locomotor.</div>
+      </a>
+      <a href="#marcacao" class="service-tile">
+        <div class="st-top"><span class="st-icon">🔬</span><span class="st-arrow">↗</span></div>
+        <div class="st-title">Laboratório Clínico</div>
+        <div class="st-desc">Hemograma, bioquímica e microbiologia, com resultados online.</div>
+      </a>
+      <a href="#marcacao" class="service-tile">
+        <div class="st-top"><span class="st-icon">🩻</span><span class="st-arrow">↗</span></div>
+        <div class="st-title">Imagiologia</div>
+        <div class="st-desc">Radiologia digital, ecografia, TAC e ressonância magnética.</div>
+      </a>
+      <a href="#marcacao" class="service-tile">
+        <div class="st-top"><span class="st-icon">🦷</span><span class="st-arrow">↗</span></div>
+        <div class="st-title">Medicina Dentária</div>
+        <div class="st-desc">Ortodontia, implantes e medicina dentária preventiva.</div>
+      </a>
+      <a href="#marcacao" class="service-tile">
+        <div class="st-top"><span class="st-icon">👁️</span><span class="st-arrow">↗</span></div>
+        <div class="st-title">Oftalmologia</div>
+        <div class="st-desc">Exame de vista completo e cirurgia de cataratas.</div>
+      </a>
+      <a href="#marcacao" class="service-tile">
+        <div class="st-top"><span class="st-icon">🩺</span><span class="st-arrow">↗</span></div>
+        <div class="st-title">Medicina Geral</div>
+        <div class="st-desc">Check-ups, gestão de doença crónica e medicina preventiva.</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PHARMACY TEASER -->
+<section id="farmacia-teaser">
+  <div class="wrap pharm-grid">
+    <div class="pharm-text">
+      <div class="eyebrow on-dark">Farmácia Interna</div>
+      <h2>Os seus medicamentos, sem saída do centro</h2>
+      <p class="section-sub">A nossa farmácia funciona dentro das instalações do centro médico, com aconselhamento farmacêutico e entrega da receita no mesmo dia.</p>
+      <ul class="pharm-features">
+        <li>Receção direta de receitas digitais dos nossos médicos</li>
+        <li>Aconselhamento farmacêutico personalizado</li>
+        <li>Medicamentos genéricos e de marca, produtos de higiene e puericultura</li>
+        <li>Encomenda online com retirada no balcão</li>
+      </ul>
+      <a href="farmacia.html" class="btn btn-emerald">Visitar a Farmácia Online</a>
+    </div>
+    <div class="pharm-photo">
+      <img src="https://images.unsplash.com/photo-1576602976047-174e57a47881?q=80&w=1200&auto=format&fit=crop" alt="Interior da farmácia do Centro Médico Quixas, com prateleiras organizadas de medicamentos">
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="equipa">
+  <div class="wrap">
+    <div class="eyebrow">A Nossa Equipa</div>
+    <h2 class="section-title">Médicos que conhece pelo nome</h2>
+    <p class="section-sub">Profissionais certificados, com formação contínua e dedicação ao acompanhamento de cada paciente.</p>
+
+    <div class="team-grid">
+      <a href="#marcacao" class="team-card">
+        <div class="team-photo"><img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=600&auto=format&fit=crop" alt="Dr. António Ferreira"></div>
+        <div class="team-name">Dr. António Ferreira</div>
+        <div class="team-role">Cardiologia</div>
+        <div class="team-cred">18 anos de experiência</div>
+      </a>
+      <a href="#marcacao" class="team-card">
+        <div class="team-photo"><img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600&auto=format&fit=crop" alt="Dra. Maria João Silva"></div>
+        <div class="team-name">Dra. Maria João Silva</div>
+        <div class="team-role">Pediatria</div>
+        <div class="team-cred">12 anos de experiência</div>
+      </a>
+      <a href="#marcacao" class="team-card">
+        <div class="team-photo"><img src="https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?q=80&w=600&auto=format&fit=crop" alt="Dr. Carlos Mendes"></div>
+        <div class="team-name">Dr. Carlos Mendes</div>
+        <div class="team-role">Neurologia</div>
+        <div class="team-cred">20 anos de experiência</div>
+      </a>
+      <a href="#marcacao" class="team-card">
+        <div class="team-photo"><img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=600&auto=format&fit=crop" alt="Dra. Luísa Baptista"></div>
+        <div class="team-name">Dra. Luísa Baptista</div>
+        <div class="team-role">Ortopedia</div>
+        <div class="team-cred">10 anos de experiência</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section id="testemunho">
+  <div class="wrap test-wrap">
+    <p class="test-quote">"Fui atendida com uma rapidez e atenção que não esperava. Em menos de uma hora, fiz a consulta, os exames e já saí com os medicamentos da farmácia interna."</p>
+    <div class="test-author">Esperança N.</div>
+    <div class="test-role">Paciente desde 2021</div>
+  </div>
+</section>
+
+<!-- BLOG TEASER -->
+<section id="blog-teaser">
+  <div class="wrap">
+    <div class="blog-top">
+      <div>
+        <div class="eyebrow">Blog de Saúde</div>
+        <h2 class="section-title" style="margin-bottom:0">Artigos e conselhos da nossa equipa</h2>
+      </div>
+      <a href="blog.html" class="btn btn-ghost-light">Ver todos os artigos</a>
+    </div>
+
+    <div class="blog-grid">
+      <a href="blog.html#artigo-1" class="blog-card feature">
+        <div class="blog-photo"><img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=900&auto=format&fit=crop" alt="Consulta de rotina"></div>
+        <div class="blog-tag">Prevenção</div>
+        <h3>Porque é que o check-up anual continua a ser a melhor prevenção</h3>
+        <div class="blog-meta">Dr. António Ferreira · 12 jun 2026</div>
+      </a>
+      <a href="blog.html#artigo-2" class="blog-card">
+        <div class="blog-photo"><img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=700&auto=format&fit=crop" alt="Vacinação infantil"></div>
+        <div class="blog-tag">Pediatria</div>
+        <h3>Calendário de vacinação 2026: o que mudou</h3>
+        <div class="blog-meta">Dra. Maria João Silva · 3 jun 2026</div>
+      </a>
+      <a href="blog.html#artigo-3" class="blog-card">
+        <div class="blog-photo"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=700&auto=format&fit=crop" alt="Hidratação e saúde"></div>
+        <div class="blog-tag">Bem-Estar</div>
+        <h3>Hidratação no calor de Luanda: sinais a que deve prestar atenção</h3>
+        <div class="blog-meta">Equipa Quixas · 28 mai 2026</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING / CONTACT -->
+<section id="marcacao" style="background:var(--white)">
+  <div class="wrap" style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start">
+    <div>
+      <div class="eyebrow">Marcação Online</div>
+      <h2 class="section-title">Marque a sua consulta</h2>
+      <p class="section-sub">Preencha o formulário e a nossa secretaria confirma por telefone em até 2 horas, dentro do horário de funcionamento.</p>
+      <div style="margin-top:36px;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <span style="font-size:1.3rem">📞</span>
+          <div><strong style="display:block;font-size:0.95rem">+244 923 456 789</strong><span style="font-size:0.82rem;color:var(--ink-soft)">Seg–Sex 7h–20h · Sáb 8h–14h · Urgências 24h</span></div>
+        </div>
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <span style="font-size:1.3rem">📍</span>
+          <div><strong style="display:block;font-size:0.95rem">Rua da Saúde, n.º 47</strong><span style="font-size:0.82rem;color:var(--ink-soft)">Bairro Quixas, Luanda, Angola</span></div>
+        </div>
+      </div>
+    </div>
+
+    <form style="background:var(--cream);border-radius:16px;padding:36px;border:1px solid var(--line)" onsubmit="return handleBooking(event)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+        <div><label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:6px">Nome completo *</label>
+          <input required type="text" style="width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:7px;font-family:var(--font-body)"></div>
+        <div><label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:6px">Telefone *</label>
+          <input required type="tel" style="width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:7px;font-family:var(--font-body)"></div>
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:6px">Especialidade *</label>
+        <select required style="width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:7px;font-family:var(--font-body);background:#fff">
+          <option value="">Seleccione...</option>
+          <option>Cardiologia</option><option>Pediatria</option><option>Neurologia</option>
+          <option>Ortopedia</option><option>Laboratório Clínico</option><option>Imagiologia</option>
+          <option>Medicina Dentária</option><option>Oftalmologia</option><option>Medicina Geral</option>
+        </select>
+      </div>
+      <div style="margin-bottom:20px">
+        <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:6px">Observações</label>
+        <textarea style="width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:7px;font-family:var(--font-body);min-height:80px;resize:vertical"></textarea>
+      </div>
+      <button type="submit" class="btn btn-emerald btn-block">Confirmar Marcação</button>
+    </form>
+  </div>
+</section>
+
+<section id="cta-final">
+  <div class="wrap">
+    <h2 class="section-title">Precisa de levantar medicamentos?</h2>
+    <p class="section-sub">A nossa farmácia interna tem entrega no próprio dia para receitas emitidas no centro.</p>
+    <a href="farmacia.html" class="btn btn-gold">Ir para a Farmácia</a>
+  </div>
+</section>
+
+<footer id="contacto">
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">Q</div>
+        <div class="brand-text">Centro Médico<br>Quixas</div>
+      </a>
+      <p>Cuidados médicos completos, com farmácia interna e equipa especializada, no Bairro Quixas, Luanda.</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Navegação</div>
+      <ul>
+        <li><a href="index.html#servicos">Especialidades</a></li>
+        <li><a href="index.html#equipa">Médicos</a></li>
+        <li><a href="farmacia.html">Farmácia</a></li>
+        <li><a href="blog.html">Blog</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Pacientes</div>
+      <ul>
+        <li><a href="index.html#marcacao">Marcar Consulta</a></li>
+        <li><a href="index.html#contacto">Resultados Online</a></li>
+        <li><a href="index.html#contacto">Seguros Aceites</a></li>
+        <li><a href="index.html#contacto">Urgências 24h</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Contacto</div>
+      <ul>
+        <li>Rua da Saúde, n.º 47</li>
+        <li>Bairro Quixas, Luanda</li>
+        <li><a href="tel:+244923456789">+244 923 456 789</a></li>
+        <li><a href="mailto:geral@centromedicoquixas.ao">geral@centromedicoquixas.ao</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Centro Médico Quixas. Todos os direitos reservados.</p>
+    <div class="social-row">
+      <a href="#" aria-label="Facebook">📘</a>
+      <a href="#" aria-label="Instagram">📸</a>
+      <a href="#" aria-label="WhatsApp">💬</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function handleBooking(e) {
+    e.preventDefault();
+    alert('Marcação enviada! A nossa equipa irá contactá-lo em breve para confirmar.');
+    e.target.reset();
+    return false;
+  }
+</script>
+</body>
+</html>

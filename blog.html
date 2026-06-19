@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog de Saúde — Centro Médico Quixas</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+
+  .blog-hero { background: var(--navy-deep); padding: 70px 0 60px; }
+  .blog-hero-inner { padding-top: 20px; }
+  .blog-hero h1 { color: var(--white); font-size: clamp(2rem,3.4vw,2.8rem); font-weight: 600; margin-bottom: 12px; }
+  .blog-hero p { color: rgba(255,255,255,0.65); max-width: 520px; font-size: 1rem; line-height: 1.7; }
+
+  /* category pills */
+  .cat-pills { display: flex; gap: 10px; margin: 28px 0 0; flex-wrap: wrap; }
+  .cat-pill {
+    border: 1px solid var(--line); border-radius: 20px; padding: 7px 16px; font-size: 0.82rem;
+    text-decoration: none; color: var(--ink-soft); font-weight: 500; transition: all 0.2s; background: var(--white);
+  }
+  .cat-pill:hover, .cat-pill.active { border-color: var(--emerald); color: var(--emerald); background: rgba(14,124,102,0.06); }
+
+  /* featured article */
+  .featured-article {
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center;
+    background: var(--white); border-radius: 18px; overflow: hidden; border: 1px solid var(--line);
+  }
+  .featured-photo { aspect-ratio: 4/3; }
+  .featured-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .featured-text { padding: 10px 36px 10px 0; }
+  .featured-text h2 { font-size: 1.7rem; font-weight: 600; line-height: 1.3; margin: 12px 0 14px; }
+  .featured-text p { color: var(--ink-soft); font-size: 0.94rem; line-height: 1.7; margin-bottom: 20px; }
+  @media (max-width: 900px) { .featured-article { grid-template-columns: 1fr; } .featured-text { padding: 24px; } }
+
+  /* article grid */
+  .article-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 50px; }
+  @media (max-width: 900px) { .article-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .article-grid { grid-template-columns: 1fr; } }
+  .article-card { text-decoration: none; color: inherit; }
+  .ac-photo { aspect-ratio: 16/10.5; border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+  .ac-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .article-card:hover .ac-photo img { transform: scale(1.05); }
+  .ac-tag { font-family: var(--font-mono); font-size: 0.66rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 0.05em; }
+  .article-card h3 { font-size: 1.08rem; font-weight: 600; line-height: 1.35; margin: 8px 0 8px; }
+  .ac-excerpt { font-size: 0.84rem; color: var(--ink-soft); line-height: 1.6; margin-bottom: 10px; }
+  .ac-meta { font-size: 0.76rem; color: var(--ink-soft); display: flex; gap: 8px; align-items: center; }
+
+  /* full article detail (anchored sections) */
+  .full-article {
+    max-width: 720px; margin: 0 auto; padding: 90px 0;
+    border-top: 1px solid var(--line); scroll-margin-top: 90px;
+  }
+  .full-article:first-of-type { border-top: none; }
+  .fa-tag { font-family: var(--font-mono); font-size: 0.7rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; display: block; }
+  .full-article h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 600; line-height: 1.25; margin-bottom: 16px; }
+  .fa-meta { font-size: 0.83rem; color: var(--ink-soft); margin-bottom: 28px; display: flex; gap: 10px; align-items: center; }
+  .fa-photo { border-radius: 14px; overflow: hidden; margin-bottom: 30px; aspect-ratio: 16/9; }
+  .fa-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .fa-body p { font-size: 0.98rem; line-height: 1.85; color: var(--ink); margin-bottom: 20px; }
+  .fa-body h3 { font-size: 1.2rem; margin: 32px 0 14px; }
+  .fa-body ul { margin: 0 0 20px 20px; }
+  .fa-body li { font-size: 0.96rem; line-height: 1.8; color: var(--ink); margin-bottom: 8px; }
+  .fa-author-box {
+    display: flex; gap: 14px; align-items: center; background: var(--cream); border-radius: 12px;
+    padding: 18px 20px; margin-top: 36px;
+  }
+  .fa-author-photo { width: 50px; height: 50px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+  .fa-author-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .fa-author-name { font-weight: 600; font-size: 0.9rem; color: var(--navy); }
+  .fa-author-role { font-size: 0.8rem; color: var(--ink-soft); }
+
+  /* newsletter */
+  #newsletter { background: var(--emerald); text-align: center; padding: 70px 0; }
+  #newsletter h2 { color: var(--white); margin-bottom: 12px; }
+  #newsletter p { color: rgba(255,255,255,0.75); margin-bottom: 28px; }
+  .nl-form { display: flex; gap: 10px; max-width: 420px; margin: 0 auto; }
+  .nl-form input { flex: 1; padding: 13px 16px; border-radius: 8px; border: none; font-family: var(--font-body); font-size: 0.9rem; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="index.html#contacto">📍 Bairro Quixas, Luanda</a>
+    <a href="mailto:geral@centromedicoquixas.ao">geral@centromedicoquixas.ao</a>
+  </div>
+  <div><span class="topbar-emergency">⚡ Urgências 24h:</span> <a href="tel:+244923456789">+244 923 456 789</a></div>
+</div>
+
+<nav class="main-nav">
+  <a href="index.html" class="brand">
+    <div class="brand-mark">Q</div>
+    <div class="brand-text">Centro Médico<br>Quixas <small>Saúde &amp; Bem-Estar</small></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Início</a></li>
+    <li><a href="index.html#servicos">Especialidades</a></li>
+    <li><a href="index.html#equipa">Médicos</a></li>
+    <li><a href="farmacia.html">Farmácia</a></li>
+    <li><a href="blog.html" class="active">Blog</a></li>
+    <li><a href="index.html#contacto">Contacto</a></li>
+  </ul>
+  <a href="index.html#marcacao" class="nav-cta">Marcar Consulta</a>
+  <button class="mobile-toggle" aria-label="Menu">☰</button>
+</nav>
+
+<section class="blog-hero">
+  <div class="wrap blog-hero-inner">
+    <div class="eyebrow on-dark">Blog de Saúde</div>
+    <h1>Conselhos e novidades da nossa equipa médica</h1>
+    <p>Artigos escritos pelos médicos do Centro Quixas, sobre prevenção, especialidades e os cuidados de saúde do dia a dia.</p>
+    <div class="cat-pills">
+      <a href="#" class="cat-pill active">Todos</a>
+      <a href="#" class="cat-pill">Prevenção</a>
+      <a href="#" class="cat-pill">Pediatria</a>
+      <a href="#" class="cat-pill">Bem-Estar</a>
+      <a href="#" class="cat-pill">Nutrição</a>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--cream)">
+  <div class="wrap">
+
+    <!-- Featured -->
+    <a href="#artigo-1" class="featured-article">
+      <div class="featured-photo">
+        <img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=1000&auto=format&fit=crop" alt="Check-up médico anual">
+      </div>
+      <div class="featured-text">
+        <span class="ac-tag">Destaque · Prevenção</span>
+        <h2>Porque é que o check-up anual continua a ser a melhor prevenção</h2>
+        <p>Muitas doenças graves não dão sintomas nas fases iniciais. O Dr. António Ferreira explica que exames de rotina simples podem detectar problemas anos antes de se tornarem sérios.</p>
+        <span class="ac-meta">🗒 Dr. António Ferreira · 12 jun 2026 · 5 min de leitura</span>
+      </div>
+    </a>
+
+    <div class="article-grid">
+      <a href="#artigo-2" class="article-card">
+        <div class="ac-photo"><img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=700&auto=format&fit=crop" alt="Vacinação infantil"></div>
+        <span class="ac-tag">Pediatria</span>
+        <h3>Calendário de vacinação 2026: o que mudou</h3>
+        <p class="ac-excerpt">Atualizámos o nosso plano de imunização conforme as novas diretrizes nacionais. Veja o que é diferente.</p>
+        <span class="ac-meta">Dra. Maria João Silva · 3 jun 2026</span>
+      </a>
+      <a href="#artigo-3" class="article-card">
+        <div class="ac-photo"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=700&auto=format&fit=crop" alt="Hidratação"></div>
+        <span class="ac-tag">Bem-Estar</span>
+        <h3>Hidratação no calor de Luanda: sinais a que prestar atenção</h3>
+        <p class="ac-excerpt">A desidratação ligeira é mais comum do que se pensa. Saiba reconhecer os primeiros sinais.</p>
+        <span class="ac-meta">Equipa Quixas · 28 mai 2026</span>
+      </a>
+      <a href="#artigo-4" class="article-card">
+        <div class="ac-photo"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=700&auto=format&fit=crop" alt="Alimentação saudável"></div>
+        <span class="ac-tag">Nutrição</span>
+        <h3>5 hábitos alimentares simples para controlar a tensão arterial</h3>
+        <p class="ac-excerpt">Pequenas mudanças na dieta diária podem ter um grande impacto na sua pressão arterial.</p>
+        <span class="ac-meta">Dr. Carlos Mendes · 19 mai 2026</span>
+      </a>
+      <a href="#artigo-5" class="article-card">
+        <div class="ac-photo"><img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?q=80&w=700&auto=format&fit=crop" alt="Saúde mental"></div>
+        <span class="ac-tag">Bem-Estar</span>
+        <h3>Sinais de esgotamento que não deve ignorar</h3>
+        <p class="ac-excerpt">O stress prolongado afeta o corpo de formas que muitas vezes atribuímos a outras causas.</p>
+        <span class="ac-meta">Equipa Quixas · 10 mai 2026</span>
+      </a>
+      <a href="#artigo-6" class="article-card">
+        <div class="ac-photo"><img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=700&auto=format&fit=crop" alt="Exames de rotina"></div>
+        <span class="ac-tag">Prevenção</span>
+        <h3>Análises de sangue: o que cada exame realmente diz sobre si</h3>
+        <p class="ac-excerpt">Um guia simples para entender os principais valores do seu hemograma e bioquímica.</p>
+        <span class="ac-meta">Laboratório Quixas · 2 mai 2026</span>
+      </a>
+      <a href="#artigo-7" class="article-card">
+        <div class="ac-photo"><img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=700&auto=format&fit=crop" alt="Sono saudável"></div>
+        <span class="ac-tag">Bem-Estar</span>
+        <h3>Como o sono insuficiente afeta o sistema imunitário</h3>
+        <p class="ac-excerpt">Dormir mal não é apenas cansaço — tem um custo real na sua capacidade de defesa.</p>
+        <span class="ac-meta">Dra. Luísa Baptista · 24 abr 2026</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FULL ARTICLES ===== -->
+<section style="background:var(--white)">
+  <div class="wrap">
+
+    <article class="full-article" id="artigo-1">
+      <span class="fa-tag">Prevenção</span>
+      <h2>Porque é que o check-up anual continua a ser a melhor prevenção</h2>
+      <div class="fa-meta">🗒 Dr. António Ferreira · Cardiologia · 12 jun 2026 · 5 min de leitura</div>
+      <div class="fa-photo"><img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=1200&auto=format&fit=crop" alt="Médico a fazer um check-up de rotina a um paciente"></div>
+      <div class="fa-body">
+        <p>É comum só procurarmos o médico quando algo já dói ou incomoda. Mas algumas das doenças mais perigosas — hipertensão, diabetes, certos tipos de cancro — não costumam dar sintomas claros nas fases iniciais. É exactamente por isso que o check-up anual continua a ser uma das ferramentas mais simples e eficazes da medicina preventiva.</p>
+        <h3>O que entra num check-up completo</h3>
+        <p>Um check-up de rotina no Centro Quixas inclui normalmente uma avaliação clínica geral, medição da tensão arterial, análises de sangue básicas (hemograma, glicemia, perfil lipídico) e, dependendo da idade e historial familiar, exames complementares como electrocardiograma ou ecografia abdominal.</p>
+        <h3>Quem deve fazer, e com que frequência</h3>
+        <ul>
+          <li>Adultos até aos 40 anos: check-up básico de 2 em 2 anos, salvo indicação médica diferente.</li>
+          <li>Acima dos 40 anos: avaliação anual, com maior atenção a tensão arterial e perfil lipídico.</li>
+          <li>Pessoas com historial familiar de doenças cardiovasculares ou diabetes: seguimento mais próximo, definido em consulta.</li>
+        </ul>
+        <p>Se já não faz um check-up há mais de um ano, esta pode ser uma boa altura para marcar uma consulta de medicina geral e conversar sobre o que faz sentido no seu caso.</p>
+      </div>
+      <div class="fa-author-box">
+        <div class="fa-author-photo"><img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=200&auto=format&fit=crop" alt=""></div>
+        <div>
+          <div class="fa-author-name">Dr. António Ferreira</div>
+          <div class="fa-author-role">Cardiologista · Centro Médico Quixas</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="full-article" id="artigo-2">
+      <span class="fa-tag">Pediatria</span>
+      <h2>Calendário de vacinação 2026: o que mudou</h2>
+      <div class="fa-meta">🗒 Dra. Maria João Silva · Pediatria · 3 jun 2026 · 4 min de leitura</div>
+      <div class="fa-photo"><img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=1200&auto=format&fit=crop" alt="Criança a receber vacina pediátrica"></div>
+      <div class="fa-body">
+        <p>O calendário nacional de vacinação foi actualizado, e no Centro Quixas já seguimos as novas diretrizes em todas as consultas de pediatria. Se o seu filho tem o boletim de vacinas desactualizado em relação às mudanças, não há motivo para alarme — a equipa de pediatria ajusta o plano na próxima consulta.</p>
+        <h3>Principais alterações</h3>
+        <ul>
+          <li>Ajuste no intervalo entre doses de algumas vacinas combinadas.</li>
+          <li>Inclusão de uma dose de reforço adicional na faixa pré-escolar.</li>
+          <li>Recomendação reforçada de vacinação sazonal para crianças com doenças respiratórias crónicas.</li>
+        </ul>
+        <p>Traga sempre o boletim de vacinas às consultas — mesmo às de rotina — para que possamos manter o registo actualizado e identificar rapidamente se falta alguma dose.</p>
+      </div>
+      <div class="fa-author-box">
+        <div class="fa-author-photo"><img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop" alt=""></div>
+        <div>
+          <div class="fa-author-name">Dra. Maria João Silva</div>
+          <div class="fa-author-role">Pediatra · Centro Médico Quixas</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="full-article" id="artigo-3">
+      <span class="fa-tag">Bem-Estar</span>
+      <h2>Hidratação no calor de Luanda: sinais a que prestar atenção</h2>
+      <div class="fa-meta">🗒 Equipa Quixas · 28 mai 2026 · 3 min de leitura</div>
+      <div class="fa-photo"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=1200&auto=format&fit=crop" alt="Pessoa a beber água"></div>
+      <div class="fa-body">
+        <p>Com o calor e humidade típicos de Luanda, a desidratação ligeira é mais frequente do que se imagina — e muitas vezes é confundida com cansaço ou stress. Reconhecer os primeiros sinais ajuda a evitar complicações maiores, especialmente em crianças e idosos.</p>
+        <h3>Sinais de alerta</h3>
+        <ul>
+          <li>Boca seca, sede intensa e urina mais escura que o habitual.</li>
+          <li>Dor de cabeça persistente sem causa aparente.</li>
+          <li>Tontura ao levantar-se ou cansaço fora do normal.</li>
+        </ul>
+        <p>A recomendação geral é beber água ao longo do dia, sem esperar pela sensação de sede, e redobrar a atenção em dias de calor intenso ou após exercício físico. Em caso de sinais mais graves — confusão, desmaio, vómitos persistentes — procure apoio médico com urgência.</p>
+      </div>
+    </article>
+
+    <article class="full-article" id="artigo-4">
+      <span class="fa-tag">Nutrição</span>
+      <h2>5 hábitos alimentares simples para controlar a tensão arterial</h2>
+      <div class="fa-meta">🗒 Dr. Carlos Mendes · 19 mai 2026 · 4 min de leitura</div>
+      <div class="fa-photo"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=1200&auto=format&fit=crop" alt="Alimentação saudável"></div>
+      <div class="fa-body">
+        <p>A hipertensão é uma das condições mais comuns que acompanhamos no centro, e a boa notícia é que pequenas mudanças na alimentação fazem diferença real, muitas vezes sem necessidade de medicação imediata.</p>
+        <ul>
+          <li>Reduzir gradualmente o sal adicionado nas refeições.</li>
+          <li>Aumentar o consumo de vegetais frescos e fruta.</li>
+          <li>Preferir gorduras de origem vegetal a gorduras saturadas.</li>
+          <li>Moderar o consumo de bebidas alcoólicas.</li>
+          <li>Manter horários regulares de refeição, evitando longos períodos em jejum.</li>
+        </ul>
+        <p>Estes ajustes, mantidos ao longo de semanas, têm impacto comprovado na tensão arterial — mas devem ser sempre acompanhados por um profissional de saúde, especialmente se já toma medicação.</p>
+      </div>
+    </article>
+
+    <article class="full-article" id="artigo-5">
+      <span class="fa-tag">Bem-Estar</span>
+      <h2>Sinais de esgotamento que não deve ignorar</h2>
+      <div class="fa-meta">🗒 Equipa Quixas · 10 mai 2026 · 4 min de leitura</div>
+      <div class="fa-photo"><img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?q=80&w=1200&auto=format&fit=crop" alt="Pessoa cansada"></div>
+      <div class="fa-body">
+        <p>O esgotamento físico e emocional, muitas vezes ligado a períodos prolongados de stress, costuma manifestar-se de formas que facilmente atribuímos a outras causas — cansaço, irritabilidade, dificuldade de concentração.</p>
+        <h3>Sinais a observar</h3>
+        <ul>
+          <li>Cansaço que não melhora mesmo após uma noite de sono.</li>
+          <li>Dores de cabeça ou tensão muscular frequentes.</li>
+          <li>Dificuldade de concentração e quedas de produtividade.</li>
+          <li>Alterações no apetite ou no padrão de sono.</li>
+        </ul>
+        <p>Se estes sinais persistem por várias semanas, vale a pena conversar com um médico de medicina geral, que pode avaliar a situação e, se necessário, encaminhar para apoio especializado.</p>
+      </div>
+    </article>
+
+    <article class="full-article" id="artigo-6">
+      <span class="fa-tag">Prevenção</span>
+      <h2>Análises de sangue: o que cada exame realmente diz sobre si</h2>
+      <div class="fa-meta">🗒 Laboratório Quixas · 2 mai 2026 · 5 min de leitura</div>
+      <div class="fa-photo"><img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=1200&auto=format&fit=crop" alt="Análises laboratoriais"></div>
+      <div class="fa-body">
+        <p>Receber os resultados de uma análise de sangue e não entender bem o que cada valor significa é uma situação comum. Aqui ficam os exames mais pedidos e o que cada um ajuda a avaliar.</p>
+        <ul>
+          <li><strong>Hemograma completo</strong> — avalia glóbulos vermelhos, brancos e plaquetas; ajuda a detetar anemias e infeções.</li>
+          <li><strong>Glicemia</strong> — mede o açúcar no sangue; essencial no rastreio e acompanhamento da diabetes.</li>
+          <li><strong>Perfil lipídico</strong> — colesterol total, LDL, HDL e triglicéridos; indicador de risco cardiovascular.</li>
+          <li><strong>Função renal e hepática</strong> — avalia o funcionamento dos rins e do fígado.</li>
+        </ul>
+        <p>Os resultados devem ser sempre interpretados em consulta, em conjunto com o seu histórico clínico — um valor fora do intervalo de referência não significa automaticamente um problema.</p>
+      </div>
+    </article>
+
+    <article class="full-article" id="artigo-7">
+      <span class="fa-tag">Bem-Estar</span>
+      <h2>Como o sono insuficiente afeta o sistema imunitário</h2>
+      <div class="fa-meta">🗒 Dra. Luísa Baptista · 24 abr 2026 · 3 min de leitura</div>
+      <div class="fa-photo"><img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=1200&auto=format&fit=crop" alt="Pessoa a dormir"></div>
+      <div class="fa-body">
+        <p>Dormir poucas horas, ou dormir mal de forma repetida, tem um efeito direto e mensurável sobre a capacidade do corpo de se defender de infeções. É durante o sono profundo que o sistema imunitário produz parte das células responsáveis por essa defesa.</p>
+        <p>Pessoas com privação de sono crónica adoecem com mais frequência e demoram mais tempo a recuperar de infeções simples, como gripes e resfriados. Pequenos ajustes — manter horários regulares, reduzir exposição a ecrãs antes de dormir e evitar cafeína no final do dia — já trazem benefícios mensuráveis ao fim de poucas semanas.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section id="newsletter">
+  <div class="wrap">
+    <h2>Receba os nossos artigos por e-mail</h2>
+    <p>Um resumo mensal com os conteúdos mais relevantes da nossa equipa médica.</p>
+    <form class="nl-form" onsubmit="event.preventDefault(); alert('Inscrição confirmada! Vai receber os nossos próximos artigos.'); this.reset();">
+      <input type="email" placeholder="O seu e-mail" required>
+      <button type="submit" class="btn btn-gold">Inscrever</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">Q</div>
+        <div class="brand-text">Centro Médico<br>Quixas</div>
+      </a>
+      <p>Cuidados médicos completos, com farmácia interna e equipa especializada, no Bairro Quixas, Luanda.</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Navegação</div>
+      <ul>
+        <li><a href="index.html#servicos">Especialidades</a></li>
+        <li><a href="index.html#equipa">Médicos</a></li>
+        <li><a href="farmacia.html">Farmácia</a></li>
+        <li><a href="blog.html">Blog</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Pacientes</div>
+      <ul>
+        <li><a href="index.html#marcacao">Marcar Consulta</a></li>
+        <li><a href="index.html#contacto">Resultados Online</a></li>
+        <li><a href="index.html#contacto">Seguros Aceites</a></li>
+        <li><a href="index.html#contacto">Urgências 24h</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Contacto</div>
+      <ul>
+        <li>Rua da Saúde, n.º 47</li>
+        <li>Bairro Quixas, Luanda</li>
+        <li><a href="tel:+244923456789">+244 923 456 789</a></li>
+        <li><a href="mailto:geral@centromedicoquixas.ao">geral@centromedicoquixas.ao</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Centro Médico Quixas. Todos os direitos reservados.</p>
+    <div class="social-row">
+      <a href="#" aria-label="Facebook">📘</a>
+      <a href="#" aria-label="Instagram">📸</a>
+      <a href="#" aria-label="WhatsApp">💬</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
